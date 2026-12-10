@@ -13,7 +13,7 @@ func (m *Webmentiond) CreateDockerImage(ctx context.Context, binaries *dagger.Di
 		Container(dagger.ContainerOpts{
 			Platform: "linux/amd64",
 		}).
-		From("alpine:3.22").
+		From("alpine:3.25").
 		WithExec([]string{"adduser", "-u", "1500", "-h", "/data", "-H", "-D", "webmentiond"}).
 		WithUser("webmentiond").
 		WithWorkdir("/var/lib/webmentiond").
@@ -24,7 +24,7 @@ func (m *Webmentiond) CreateDockerImage(ctx context.Context, binaries *dagger.Di
 		Container(dagger.ContainerOpts{
 			Platform: "linux/arm64",
 		}).
-		From("alpine:3.22").
+		From("alpine:3.25").
 		WithExec([]string{"adduser", "-u", "1500", "-h", "/data", "-H", "-D", "webmentiond"}).
 		WithUser("webmentiond").
 		WithWorkdir("/var/lib/webmentiond").
