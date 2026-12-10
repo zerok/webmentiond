@@ -20,7 +20,7 @@ func (m *Webmentiond) CreateDockerImage(ctx context.Context, binaries *dagger.Di
 		WithFile("/bin/webmentiond", amd64Binary, dagger.ContainerWithFileOpts{
 			Permissions: 0755,
 		}).
-		WithEntrypoint([]string{"/bin/webmentiond", "serve", "/var/lib/webmentiond/migrations", "--database", "/data/webmentiond.sqlite"})
+		WithEntrypoint([]string{"/bin/webmentiond", "serve", "--database", "/data/webmentiond.sqlite"})
 
 	arm64Container := dag.
 		Container(dagger.ContainerOpts{
@@ -33,7 +33,7 @@ func (m *Webmentiond) CreateDockerImage(ctx context.Context, binaries *dagger.Di
 		WithFile("/bin/webmentiond", arm64Binary, dagger.ContainerWithFileOpts{
 			Permissions: 0755,
 		}).
-		WithEntrypoint([]string{"/bin/webmentiond", "serve", "/var/lib/webmentiond/migrations", "--database", "/data/webmentiond.sqlite"})
+		WithEntrypoint([]string{"/bin/webmentiond", "serve", "--database", "/data/webmentiond.sqlite"})
 
 	variants := []*dagger.Container{
 		amd64Container,
