@@ -1,5 +1,12 @@
 # Changes
 
+## [1.4.2](https://github.com/zerok/webmentiond/compare/v1.4.1...v1.4.2) (2026-12-10)
+
+
+### 🐛 Bug Fixes
+
+* use embedded migrations in Docker ([#364](https://github.com/zerok/webmentiond/issues/364)) ([514551e](https://github.com/zerok/webmentiond/commit/514551e0de5ab138a0c488aebcbe0e92d87879ff))
+
 ## [1.4.1](https://github.com/zerok/webmentiond/compare/v1.4.0...v1.4.1) (2026-12-10)
 
 
