@@ -9,7 +9,7 @@ import (
 )
 
 func newVerifyCmd() Command {
-
+	var allowPrivateAddresses bool
 	var verifyCmd = &cobra.Command{
 		Use:   "verify SOURCE TARGET",
 		Short: "Check if SOURCE contains a link to TARGET",
@@ -22,13 +22,16 @@ func newVerifyCmd() Command {
 				Source: args[0],
 				Target: args[1],
 			}
-			if err := webmention.Verify(ctx, &mention); err == nil {
+			if err := webmention.Verify(ctx, &mention, func(o *webmention.VerifyOptions) {
+				o.AllowPrivateAddresses = allowPrivateAddresses
+			}); err == nil {
 				logger.Info().Msgf("%s links to %s.", mention.Source, mention.Target)
 			} else {
-				logger.Fatal().Msgf("No link between %s and %s found.", mention.Source, mention.Target)
+				logger.Fatal().Err(err).Msgf("No link between %s and %s found.", mention.Source, mention.Target)
 			}
 			return nil
 		},
 	}
+	verifyCmd.Flags().BoolVar(&allowPrivateAddresses, "allow-private-addresses", false, "Allow requests to private, loopback and other non-public IP addresses")
 	return newBaseCommand(verifyCmd)
 }

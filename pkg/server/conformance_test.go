@@ -41,6 +41,7 @@ func createConformanceEnvironment(t *testing.T) *conformanceEnvironment {
 		c.MigrationsFolder = "./migrations"
 		c.Receiver.TargetPolicy = server.RequestPolicyAllowHost("allowed.com")
 		c.VerificationMaxRedirects = 1
+		c.VerificationAllowPrivateAddresses = true
 	})
 	require.NoError(t, srv.MigrateDatabase(ctx))
 	e := conformanceEnvironment{

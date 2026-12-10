@@ -102,6 +102,22 @@ if a new mention has been verified).
 Default: `false`
 
 
+## Verification settings
+
+### `--verification-allow-private-addresses` (flag)
+
+When verifying a mention, webmentiond fetches the source URL. By default it
+refuses to connect to private, loopback, link-local and other non-public IP
+addresses (including after redirects). This prevents anyone who sends a
+webmention from using your server to reach hosts in your internal network
+(server-side request forgery).
+
+**Security warning:** Only set this flag if you need to verify sources that are
+hosted on a private network, e.g. in a local test setup.
+
+Default: `false`
+
+
 ## Authentication settings
 
 ### `--auth-jwt-secret SECRET` (flag) / `SERVER_AUTH_JWT_SECRET` (environment)

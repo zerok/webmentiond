@@ -61,6 +61,7 @@ func newServeCmd() Command {
 	var accessKeyTokenTTL time.Duration
 	var verificationTimeoutDur time.Duration
 	var verificationMaxRedirects int
+	var verificationAllowPrivateAddresses bool
 	var notify bool
 	var serveCmd = &cobra.Command{
 		Use:   "serve",
@@ -148,6 +149,7 @@ func newServeCmd() Command {
 				c.Policies = pol
 				c.PolicyLoader = policyLoader
 				c.VerificationMaxRedirects = verificationMaxRedirects
+				c.VerificationAllowPrivateAddresses = verificationAllowPrivateAddresses
 				c.ExposeMetrics = exposeMetrics
 			})
 			if err := srv.MigrateDatabase(ctx); err != nil {
@@ -228,6 +230,7 @@ func newServeCmd() Command {
 	cfg.BindPFlag("server.auth_admin_emails", serveCmd.Flags().Lookup("auth-admin-emails"))
 	serveCmd.Flags().DurationVar(&verificationTimeoutDur, "verification-timeout", time.Second*30, "Wait at least this time before re-verifying a source")
 	serveCmd.Flags().IntVar(&verificationMaxRedirects, "verification-max-redirects", 10, "Number of redirects allowed during verification")
+	serveCmd.Flags().BoolVar(&verificationAllowPrivateAddresses, "verification-allow-private-addresses", false, "Allow verification requests to private, loopback and other non-public IP addresses")
 	cfg.BindPFlag("verification.timeout", serveCmd.Flags().Lookup("verification-timeout"))
 
 	serveCmd.Flags().StringToString("auth-admin-access-keys", map[string]string{}, "Static access keys for the API")

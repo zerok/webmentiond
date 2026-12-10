@@ -29,6 +29,7 @@ func TestVerify(t *testing.T) {
 		c.MigrationsFolder = "./migrations"
 		c.NotifyOnVerification = false
 		c.Mailer = dummymailer
+		c.VerificationAllowPrivateAddresses = true
 	})
 	require.NoError(t, srv.MigrateDatabase(ctx))
 
@@ -74,6 +75,7 @@ func TestVerifyNotification(t *testing.T) {
 		c.Auth.AdminEmails = []string{"test@test.com"}
 		c.PublicURL = "http://yoursite.com"
 		c.Policies = pols
+		c.VerificationAllowPrivateAddresses = true
 	})
 	require.NoError(t, srv.MigrateDatabase(ctx))
 	// Now let's also launch a simple HTTP server that should act as source for

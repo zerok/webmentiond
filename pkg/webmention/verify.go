@@ -6,28 +6,76 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/zerok/webmentiond/pkg/shorteners"
 	"golang.org/x/net/html"
 	"willnorris.com/go/microformats"
 )
 
+// specialRanges contains special-use IP ranges that are not covered by the
+// netip.Addr helpers but should still be treated as private/invalid for
+// webmention verification.
+var specialRanges = mustParsePrefixes(
+	"0.0.0.0/8",       // "This network" (RFC 791)
+	"100.64.0.0/10",   // CGNAT (RFC 6598)
+	"192.0.0.0/24",    // IETF protocol assignments (RFC 6890)
+	"192.0.2.0/24",    // Documentation (TEST-NET-1, RFC 5737)
+	"198.18.0.0/15",   // Benchmarking (RFC 2544)
+	"198.51.100.0/24", // Documentation (TEST-NET-2, RFC 5737)
+	"203.0.113.0/24",  // Documentation (TEST-NET-3, RFC 5737)
+	"240.0.0.0/4",     // Reserved incl. broadcast (RFC 1112)
+	"64:ff9b::/96",    // NAT64 can embed any IPv4 address (RFC 6052)
+	"64:ff9b:1::/48",  // Local-use NAT64 (RFC 8215)
+	"2001::/32",       // Teredo can embed any IPv4 address (RFC 4380)
+	"2001:db8::/32",   // IPv6 documentation (RFC 3849)
+	"2002::/16",       // 6to4 can embed any IPv4 address (RFC 3056)
+)
+
+// mustParsePrefixes parses all given CIDR strings and panics if one of them
+// is invalid.
+func mustParsePrefixes(cidrs ...string) []netip.Prefix {
+	prefixes := make([]netip.Prefix, 0, len(cidrs))
+	for _, cidr := range cidrs {
+		prefixes = append(prefixes, netip.MustParsePrefix(cidr))
+	}
+	return prefixes
+}
+
+// errPrivateAddress is returned when a connection to a private IP address is
+// attempted while those are not allowed.
+var errPrivateAddress = errors.New("connection to private IP address blocked")
+
 type VerifyOptions struct {
-	MaxRedirects int
+	MaxRedirects          int
+	AllowPrivateAddresses bool
+
+	// isBlockedAddress decides whether a dial target is refused. It is only
+	// overridden in tests and defaults to isPrivateIP.
+	isBlockedAddress func(netip.AddrPort) bool
 }
 
 // Verify uses a basic HTTP client and a default Verifier.
 func Verify(ctx context.Context, mention *Mention, configurators ...func(c *VerifyOptions)) error {
 	cfg := &VerifyOptions{
 		MaxRedirects: 10,
+		isBlockedAddress: func(addrPort netip.AddrPort) bool {
+			return isPrivateIP(addrPort.Addr())
+		},
 	}
 	for _, c := range configurators {
 		c(cfg)
 	}
 	client := &http.Client{}
+	if !cfg.AllowPrivateAddresses {
+		client.Transport = newPublicOnlyTransport(cfg.isBlockedAddress)
+	}
 	client.CheckRedirect = func(r *http.Request, via []*http.Request) error {
 		if cfg.MaxRedirects > -1 && len(via) > cfg.MaxRedirects {
 			return errors.New("too many redirects")
@@ -42,9 +90,33 @@ func Verify(ctx context.Context, mention *Mention, configurators ...func(c *Veri
 	if err != nil {
 		return err
 	}
-	v := NewVerifier()
 	defer resp.Body.Close()
+	v := NewVerifier()
 	return v.Verify(ctx, resp, resp.Body, mention)
+}
+
+// newPublicOnlyTransport returns a transport that refuses to connect to
+// addresses for which isBlocked returns true. The check happens on the address
+// that is actually dialed (after DNS resolution), so it also covers redirects
+// and cannot be bypassed through DNS rebinding.
+func newPublicOnlyTransport(isBlocked func(netip.AddrPort) bool) *http.Transport {
+	dialer := &net.Dialer{
+		Timeout:   30 * time.Second,
+		KeepAlive: 30 * time.Second,
+		Control: func(network, address string, _ syscall.RawConn) error {
+			addrPort, err := netip.ParseAddrPort(address)
+			if err != nil {
+				return fmt.Errorf("failed to parse dial address %q: %w", address, err)
+			}
+			if isBlocked(addrPort) {
+				return fmt.Errorf("%w: %s", errPrivateAddress, addrPort.Addr())
+			}
+			return nil
+		},
+	}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.DialContext = dialer.DialContext
+	return transport
 }
 
 // Verifier is used to check if a given response body produced by
@@ -72,6 +144,30 @@ func resolveURL(u string, resp *http.Response) (string, error) {
 		return "", fmt.Errorf("failed to resolve URL")
 	}
 	return ru.String(), nil
+}
+
+// isPrivateIP checks if the given IP address is a private IP address,
+// including RFC 1918 private ranges, loopback, link-local, and additional
+// special-use ranges that should not be publicly routed.
+func isPrivateIP(ip netip.Addr) bool {
+	// IPv4-mapped IPv6 addresses (::ffff:a.b.c.d) are checked as IPv4:
+	ip = ip.Unmap()
+	if !ip.IsValid() ||
+		ip.IsLoopback() ||
+		ip.IsLinkLocalUnicast() ||
+		ip.IsLinkLocalMulticast() ||
+		ip.IsInterfaceLocalMulticast() ||
+		ip.IsPrivate() ||
+		ip.IsMulticast() ||
+		ip.IsUnspecified() {
+		return true
+	}
+	for _, prefix := range specialRanges {
+		if prefix.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 func (v *htmlVerifier) Verify(ctx context.Context, resp *http.Response, body io.Reader, mention *Mention) error {
