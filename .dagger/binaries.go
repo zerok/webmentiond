@@ -25,7 +25,7 @@ func (m *Webmentiond) BuildBinaries(ctx context.Context, rootDir *dagger.Directo
 	finalFlags := flags.String()
 
 	// Prime the cache
-	_, err := dag.Container().From("golang:1.25.4").
+	_, err := dag.Container().From("golang:1.27.5").
 		WithMountedCache("/go/pkg", goCache).
 		WithDirectory("/src", rootDir, dagger.ContainerWithDirectoryOpts{
 			Include: []string{"go.mod", "go.sum"},
@@ -46,12 +46,12 @@ func (m *Webmentiond) BuildBinaries(ctx context.Context, rootDir *dagger.Directo
 		"glibc": {
 			arch:          arch,
 			suffix:        "glibc",
-			baseContainer: dag.Container().From("golang:1.25.4"),
+			baseContainer: dag.Container().From("golang:1.27.5"),
 		},
 		"musl": {
 			arch:          arch,
 			suffix:        "musl",
-			baseContainer: dag.Container().From("golang:1.25.4-alpine").WithExec([]string{"apk", "add", "--no-cache", "gcc", "libc-dev"}),
+			baseContainer: dag.Container().From("golang:1.27.5-alpine").WithExec([]string{"apk", "add", "--no-cache", "gcc", "libc-dev"}),
 		},
 	}
 
