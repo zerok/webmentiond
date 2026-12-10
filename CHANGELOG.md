@@ -1,5 +1,12 @@
 # Changes
 
+## [1.4.1](https://github.com/zerok/webmentiond/compare/v1.4.0...v1.4.1) (2026-12-10)
+
+
+### 🐛 Bug Fixes
+
+* make webmentiond binary executable in image ([#362](https://github.com/zerok/webmentiond/issues/362)) ([e6dd2e1](https://github.com/zerok/webmentiond/commit/e6dd2e178df57abda0d8086dfbd7780eb1987016))
+
 ## [1.4.0](https://github.com/zerok/webmentiond/compare/v1.3.1-rc3...v1.4.0) (2026-12-10)
 
 
