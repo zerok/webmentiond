@@ -60,23 +60,24 @@ type AuthConfiguration struct {
 }
 
 type Configuration struct {
-	Context                     context.Context
-	Database                    *sql.DB
-	MigrationsFolder            string
-	Receiver                    ReceiverConfiguration
-	Sender                      SenderConfiguration
-	Auth                        AuthConfiguration
-	MailFrom                    string
-	Mailer                      mailer.Mailer
-	AllowedOrigins              []string
-	PublicURL                   string
-	UIFileSystem                fs.FS
-	VerificationTimeoutDuration time.Duration
-	VerificationMaxRedirects    int
-	NotifyOnVerification        bool
-	Policies                    *policies.Registry
-	PolicyLoader                policies.Loader
-	ExposeMetrics               bool
+	Context                           context.Context
+	Database                          *sql.DB
+	MigrationsFolder                  string
+	Receiver                          ReceiverConfiguration
+	Sender                            SenderConfiguration
+	Auth                              AuthConfiguration
+	MailFrom                          string
+	Mailer                            mailer.Mailer
+	AllowedOrigins                    []string
+	PublicURL                         string
+	UIFileSystem                      fs.FS
+	VerificationTimeoutDuration       time.Duration
+	VerificationMaxRedirects          int
+	VerificationAllowPrivateAddresses bool
+	NotifyOnVerification              bool
+	Policies                          *policies.Registry
+	PolicyLoader                      policies.Loader
+	ExposeMetrics                     bool
 }
 
 type Configurator func(c *Configuration)

@@ -76,6 +76,7 @@ func TestReceiver(t *testing.T) {
 		c.Database = db
 		c.MigrationsFolder = "./migrations"
 		c.ExposeMetrics = true
+		c.VerificationAllowPrivateAddresses = true
 	})
 	require.NoError(t, srv.MigrateDatabase(ctx))
 

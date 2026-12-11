@@ -41,6 +41,7 @@ func (srv *Server) VerifyNextMention(ctx context.Context) (bool, error) {
 	}
 	if err := webmention.Verify(ctx, &mention, func(c *webmention.VerifyOptions) {
 		c.MaxRedirects = srv.cfg.VerificationMaxRedirects
+		c.AllowPrivateAddresses = srv.cfg.VerificationAllowPrivateAddresses
 	}); err != nil {
 		newStatus = MentionStatusInvalid
 	}
