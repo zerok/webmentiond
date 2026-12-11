@@ -1,5 +1,12 @@
 # Changes
 
+## [1.4.3](https://github.com/zerok/webmentiond/compare/v1.4.2...v1.4.3) (2026-12-11)
+
+
+### 🐛 Bug Fixes
+
+* **security:** reject mentions from private addresses by default. See [GHSA-qc79-25h3-278f](https://github.com/zerok/webmentiond/security/advisories/GHSA-qc79-25h3-278f) for details ([5592dd0](https://github.com/zerok/webmentiond/commit/5592dd0d6ac4d3a25b8564f2cf81be9ab37a42af))
+
 ## [1.4.2](https://github.com/zerok/webmentiond/compare/v1.4.1...v1.4.2) (2026-12-10)
 
 
