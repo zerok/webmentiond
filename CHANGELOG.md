@@ -1,5 +1,12 @@
 # Changes
 
+## [1.4.4](https://github.com/zerok/webmentiond/compare/v1.4.3...v1.4.4) (2026-12-22)
+
+
+### 🏗️ Build System
+
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.3 ([#370](https://github.com/zerok/webmentiond/issues/370)) ([5c02bce](https://github.com/zerok/webmentiond/commit/5c02bce855739d5d2b0d937b87a965decb52f442))
+
 ## [1.4.3](https://github.com/zerok/webmentiond/compare/v1.4.2...v1.4.3) (2026-12-11)
 
 
